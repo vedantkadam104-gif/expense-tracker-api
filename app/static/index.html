@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Expense & Analytics Tracker</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .auth-wrapper {
+      max-width: 440px;
+      margin: 36px auto 0;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 14px;
+      padding: 8px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow);
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover { background: var(--surface-alt); }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .btn-full { width: 100%; }
+
+    .banner {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      border: 1px solid transparent;
+    }
+
+    .banner.show { display: block; }
+    .banner.error { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+    .banner.success { background: var(--success-soft); color: var(--success); border-color: #a7f3d0; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      margin-top: 6px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 18px; }
+
+    .bar-row {
+      margin-bottom: 10px;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .toolbar input {
+      flex: 1 1 150px;
+      width: auto;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-alt);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #eef2ff;
+      color: var(--primary);
+    }
+
+    .amount-cell {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 24px 8px;
+    }
+
+    .user-chip {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Smart Expense &amp; Analytics Tracker</h1>
+        <p>FastAPI + SQLite REST Backend</p>
+      </div>
+      <div class="header-actions">
+        <span id="user-chip" class="user-chip hidden"></span>
+        <a href="/docs" target="_blank" rel="noopener" class="btn btn-outline">Swagger API Docs (/docs)</a>
+        <button id="logout-btn" class="btn btn-outline hidden" type="button">Logout</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" role="alert"></div>
+
+    <!-- Auth View -->
+    <section id="auth-section" class="auth-wrapper">
+      <div class="card">
+        <div class="tabs">
+          <button id="tab-login" class="tab-btn active" type="button">Login</button>
+          <button id="tab-register" class="tab-btn" type="button">Register</button>
+        </div>
+
+        <form id="login-form">
+          <div class="field">
+            <label for="login-email">Email</label>
+            <input id="login-email" type="email" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" placeholder="Enter your password" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Login</button>
+        </form>
+
+        <form id="register-form" class="hidden">
+          <div class="field">
+            <label for="reg-name">Full Name</label>
+            <input id="reg-name" type="text" placeholder="Your name" minlength="2" required />
+          </div>
+          <div class="field">
+            <label for="reg-email">Email</label>
+            <input id="reg-email" type="email" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label for="reg-password">Password (min 6 chars)</label>
+            <input id="reg-password" type="password" placeholder="Create a password" minlength="6" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="app-section" class="hidden">
+      <div class="stats-grid">
+        <div class="card">
+          <div class="stat-label">Total Spent</div>
+          <div id="stat-total" class="stat-value">₹0.00</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Expenses Count</div>
+          <div id="stat-count" class="stat-value">0</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Average Expense</div>
+          <div id="stat-avg" class="stat-value">₹0.00</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Top Category</div>
+          <div id="stat-top" class="stat-value">—</div>
+        </div>
+      </div>
+
+      <div class="main-grid">
+        <div class="stack">
+          <div class="card">
+            <h2 class="section-title">Add Expense</h2>
+            <form id="expense-form">
+              <div class="field">
+                <label for="exp-title">Title</label>
+                <input id="exp-title" type="text" placeholder="e.g. Lunch at cafe" required />
+              </div>
+              <div class="field">
+                <label for="exp-amount">Amount (₹)</label>
+                <input id="exp-amount" type="number" step="0.01" min="0.01" placeholder="250.00" required />
+              </div>
+              <div class="field">
+                <label for="exp-category">Category</label>
+                <input id="exp-category" type="text" list="category-options" placeholder="food" required />
+                <datalist id="category-options">
+                  <option value="food"></option>
+                  <option value="transport"></option>
+                  <option value="bills"></option>
+                  <option value="shopping"></option>
+                  <option value="health"></option>
+                  <option value="education"></option>
+                  <option value="other"></option>
+                </datalist>
+              </div>
+              <div class="field">
+                <label for="exp-date">Date</label>
+                <input id="exp-date" type="date" required />
+              </div>
+              <div class="field">
+                <label for="exp-note">Note (optional)</label>
+                <input id="exp-note" type="text" placeholder="Short note" maxlength="300" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">Save Expense</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 class="section-title">Category Breakdown</h2>
+            <div id="category-bars">
+              <div class="empty-state">Add an expense to see category analytics.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Your Expenses</h2>
+          <div class="toolbar">
+            <input id="filter-category" type="text" placeholder="Filter by category (e.g. food)" />
+            <input id="filter-search" type="text" placeholder="Search title or note..." />
+            <button id="apply-filter-btn" class="btn btn-outline" type="button">Filter</button>
+            <button id="csv-btn" class="btn btn-primary" type="button">Download CSV</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Amount</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="expenses-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const TOKEN_KEY = "expense_api_token";
+      let token = localStorage.getItem(TOKEN_KEY) || "";
+
+      const bannerEl = document.getElementById("banner");
+      const authSection = document.getElementById("auth-section");
+      const appSection = document.getElementById("app-section");
+      const userChip = document.getElementById("user-chip");
+      const logoutBtn = document.getElementById("logout-btn");
+
+      const tabLogin = document.getElementById("tab-login");
+      const tabRegister = document.getElementById("tab-register");
+      const loginForm = document.getElementById("login-form");
+      const registerForm = document.getElementById("register-form");
+      const expenseForm = document.getElementById("expense-form");
+
+      const filterCategory = document.getElementById("filter-category");
+      const filterSearch = document.getElementById("filter-search");
+      const applyFilterBtn = document.getElementById("apply-filter-btn");
+      const csvBtn = document.getElementById("csv-btn");
+      const expensesBody = document.getElementById("expenses-body");
+      const categoryBars = document.getElementById("category-bars");
+
+      document.getElementById("exp-date").value = new Date().toISOString().slice(0, 10);
+
+      function showBanner(msg, type) {
+        bannerEl.textContent = msg;
+        bannerEl.className = "banner show " + type;
+        setTimeout(function () {
+          bannerEl.className = "banner";
+        }, 4000);
+      }
+
+      function formatINR(val) {
+        return "₹" + Number(val || 0).toFixed(2);
+      }
+
+      function saveToken(newToken) {
+        token = newToken;
+        if (newToken) {
+          localStorage.setItem(TOKEN_KEY, newToken);
+        } else {
+          localStorage.removeItem(TOKEN_KEY);
+        }
+      }
+
+      async function apiFetch(path, options) {
+        const opts = Object.assign({}, options);
+        opts.headers = Object.assign(
+          { "Content-Type": "application/json" },
+          opts.headers || {}
+        );
+        if (token) {
+          opts.headers["Authorization"] = "Bearer " + token;
+        }
+        const res = await fetch(path, opts);
+        if (res.status === 401 && path !== "/auth/login" && path !== "/auth/register") {
+          saveToken("");
+          showAuthView();
+          throw new Error("Session expired. Please login again.");
+        }
+        if (!res.ok) {
+          let detail = "Request failed (" + res.status + ")";
+          try {
+            const errData = await res.json();
+            if (typeof errData.detail === "string") {
+              detail = errData.detail;
+            } else if (Array.isArray(errData.detail) && errData.detail[0]?.msg) {
+              detail = errData.detail[0].msg;
+            }
+          } catch (_) {}
+          throw new Error(detail);
+        }
+        return res;
+      }
+
+      function showAuthView() {
+        authSection.classList.remove("hidden");
+        appSection.classList.add("hidden");
+        userChip.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+      }
+
+      function showAppView(user) {
+        authSection.classList.add("hidden");
+        appSection.classList.remove("hidden");
+        userChip.textContent = "Hi, " + user.name;
+        userChip.classList.remove("hidden");
+        logoutBtn.classList.remove("hidden");
+      }
+
+      async function refreshDashboard() {
+        await Promise.all([loadExpenses(), loadAnalytics()]);
+      }
+
+      async function loadExpenses() {
+        const params = new URLSearchParams();
+        params.set("limit", "100");
+        if (filterCategory.value.trim()) {
+          params.set("category", filterCategory.value.trim());
+        }
+        if (filterSearch.value.trim()) {
+          params.set("search", filterSearch.value.trim());
+        }
+
+        const res = await apiFetch("/expenses?" + params.toString(), { method: "GET" });
+        const data = await res.json();
+        expensesBody.innerHTML = "";
+
+        if (!data.items.length) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 5;
+          td.className = "empty-state";
+          td.textContent = "No expenses found. Add your first expense!";
+          tr.appendChild(td);
+          expensesBody.appendChild(tr);
+          return;
+        }
+
+        data.items.forEach(function (item) {
+          const tr = document.createElement("tr");
+
+          const tdDate = document.createElement("td");
+          tdDate.textContent = item.spent_on;
+
+          const tdTitle = document.createElement("td");
+          const titleStrong = document.createElement("strong");
+          titleStrong.textContent = item.title;
+          tdTitle.appendChild(titleStrong);
+          if (item.note) {
+            const noteDiv = document.createElement("div");
+            noteDiv.style.fontSize = "12px";
+            noteDiv.style.color = "var(--muted)";
+            noteDiv.textContent = item.note;
+            tdTitle.appendChild(noteDiv);
+          }
+
+          const tdCat = document.createElement("td");
+          const badge = document.createElement("span");
+          badge.className = "badge";
+          badge.textContent = item.category;
+          tdCat.appendChild(badge);
+
+          const tdAmt = document.createElement("td");
+          tdAmt.className = "amount-cell";
+          tdAmt.textContent = formatINR(item.amount);
+
+          const tdAct = document.createElement("td");
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", async function () {
+            try {
+              await apiFetch("/expenses/" + item.id, { method: "DELETE" });
+              showBanner("Expense deleted.", "success");
+              await refreshDashboard();
+            } catch (err) {
+              showBanner(err.message, "error");
+            }
+          });
+          tdAct.appendChild(delBtn);
+
+          tr.appendChild(tdDate);
+          tr.appendChild(tdTitle);
+          tr.appendChild(tdCat);
+          tr.appendChild(tdAmt);
+          tr.appendChild(tdAct);
+          expensesBody.appendChild(tr);
+        });
+      }
+
+      async function loadAnalytics() {
+        const res = await apiFetch("/analytics/summary", { method: "GET" });
+        const summary = await res.json();
+
+        document.getElementById("stat-total").textContent = formatINR(summary.total_spent);
+        document.getElementById("stat-count").textContent = String(summary.expense_count);
+        document.getElementById("stat-avg").textContent = formatINR(summary.average_expense);
+        document.getElementById("stat-top").textContent = summary.top_category || "—";
+
+        categoryBars.innerHTML = "";
+        if (!summary.by_category.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "Add an expense to see category analytics.";
+          categoryBars.appendChild(empty);
+          return;
+        }
+
+        summary.by_category.forEach(function (cat) {
+          const row = document.createElement("div");
+          row.className = "bar-row";
+
+          const meta = document.createElement("div");
+          meta.className = "bar-meta";
+
+          const nameSpan = document.createElement("span");
+          nameSpan.style.fontWeight = "600";
+          nameSpan.textContent = cat.category + " (" + cat.count + ")";
+
+          const valSpan = document.createElement("span");
+          valSpan.style.color = "var(--muted)";
+          valSpan.textContent = formatINR(cat.total) + " · " + cat.percentage + "%";
+
+          meta.appendChild(nameSpan);
+          meta.appendChild(valSpan);
+
+          const track = document.createElement("div");
+          track.className = "bar-track";
+
+          const fill = document.createElement("div");
+          fill.className = "bar-fill";
+          fill.style.width = Math.min(100, Math.max(2, cat.percentage)) + "%";
+          track.appendChild(fill);
+
+          row.appendChild(meta);
+          row.appendChild(track);
+          categoryBars.appendChild(row);
+        });
+      }
+
+      tabLogin.addEventListener("click", function () {
+        tabLogin.classList.add("active");
+        tabRegister.classList.remove("active");
+        loginForm.classList.remove("hidden");
+        registerForm.classList.add("hidden");
+      });
+
+      tabRegister.addEventListener("click", function () {
+        tabRegister.classList.add("active");
+        tabLogin.classList.remove("active");
+        registerForm.classList.remove("hidden");
+        loginForm.classList.add("hidden");
+      });
+
+      loginForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        try {
+          const res = await apiFetch("/auth/login", {
+            method: "POST",
+            body: JSON.stringify({
+              email: document.getElementById("login-email").value,
+              password: document.getElementById("login-password").value
+            })
+          });
+          const data = await res.json();
+          saveToken(data.access_token);
+          showAppView(data.user);
+          showBanner("Welcome back, " + data.user.name + "!", "success");
+          await refreshDashboard();
+        } catch (err) {
+          showBanner(err.message, "error");
+        }
+      });
+
+      registerForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        try {
+          const res = await apiFetch("/auth/register", {
+            method: "POST",
+            body: JSON.stringify({
+              name: document.getElementById("reg-name").value,
+              email: document.getElementById("reg-email").value,
+              password: document.getElementById("reg-password").value
+            })
+          });
+          const data = await res.json();
+          saveToken(data.access_token);
+          showAppView(data.user);
+          showBanner("Account created! Welcome, " + data.user.name + ".", "success");
+          await refreshDashboard();
+        } catch (err) {
+          showBanner(err.message, "error");
+        }
+      });
+
+      logoutBtn.addEventListener("click", async function () {
+        try {
+          await apiFetch("/auth/logout", { method: "POST" });
+        } catch (_) {}
+        saveToken("");
+        showAuthView();
+        showBanner("Logged out successfully.", "success");
+      });
+
+      expenseForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        try {
+          await apiFetch("/expenses", {
+            method: "POST",
+            body: JSON.stringify({
+              title: document.getElementById("exp-title").value,
+              amount: Number(document.getElementById("exp-amount").value),
+              category: document.getElementById("exp-category").value,
+              spent_on: document.getElementById("exp-date").value,
+              note: document.getElementById("exp-note").value
+            })
+          });
+          document.getElementById("exp-title").value = "";
+          document.getElementById("exp-amount").value = "";
+          document.getElementById("exp-note").value = "";
+          showBanner("Expense saved!", "success");
+          await refreshDashboard();
+        } catch (err) {
+          showBanner(err.message, "error");
+        }
+      });
+
+      applyFilterBtn.addEventListener("click", function () {
+        loadExpenses().catch(function (err) {
+          showBanner(err.message, "error");
+        });
+      });
+
+      csvBtn.addEventListener("click", async function () {
+        try {
+          const res = await fetch("/expenses/export.csv", {
+            method: "GET",
+            headers: { Authorization: "Bearer " + token }
+          });
+          if (!res.ok) {
+            throw new Error("Could not download CSV (" + res.status + ")");
+          }
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "expenses.csv";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showBanner("CSV downloaded!", "success");
+        } catch (err) {
+          showBanner(err.message, "error");
+        }
+      });
+
+      async function boot() {
+        if (!token) {
+          showAuthView();
+          return;
+        }
+        try {
+          const res = await apiFetch("/auth/me", { method: "GET" });
+          const user = await res.json();
+          showAppView(user);
+          await refreshDashboard();
+        } catch (_) {
+          saveToken("");
+          showAuthView();
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
